@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<!-- saved from url=(0050)file:///C:/Users/murun/Downloads/client-hub_7.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Client Hub</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&family=Libre+Baskerville:ital@0;1&display=swap" rel="stylesheet"/>
+<link href="./index_files/css2" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; overflow: hidden; }
@@ -131,6 +131,34 @@
   .edit-btn { background:none; border:none; cursor:pointer; color:#ccc; font-size:12px; flex-shrink:0; padding:0 3px; line-height:1; transition:color 0.12s; }
   .edit-btn:hover { color:#2d6a4f; }
 
+  /* FILE ENTRIES */
+  .file-link { display:inline-flex; align-items:center; gap:6px; color:#a81a1a; font-size:13.5px; font-family:'DM Sans',sans-serif; text-decoration:none; font-weight:500; }
+  .file-link:hover { text-decoration:underline; }
+  .file-ext { font-size:10px; font-family:monospace; background:#fdf0f0; border:1px solid #f0a8a8; color:#a81a1a; border-radius:3px; padding:1px 5px; text-transform:uppercase; }
+
+  /* ADD FILE FORM */
+  #add-file-box { background:#fff; border:1.5px solid #e0ddd8; border-radius:10px; padding:14px 16px; box-shadow:0 1px 8px rgba(0,0,0,0.04); display:none; }
+  #add-file-box input { width:100%; border:none; border-bottom:1px solid #e8e8e0; padding:6px 0; font-size:13px; font-family:inherit; color:#1a1a18; background:transparent; margin-bottom:10px; }
+  #add-file-box input::placeholder { color:#bbb; }
+  #add-file-footer { display:flex; justify-content:space-between; align-items:center; margin-top:4px; }
+  #save-file-btn { background:#e0ddd8; border:none; border-radius:6px; padding:8px 20px; color:#bbb; font-size:12px; cursor:default; transition:all 0.15s; }
+  #save-file-btn.ready { background:#a81a1a; color:#fff; cursor:pointer; }
+
+  /* SCREENSHOTS */
+  .entry-images { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .entry-img { max-width:260px; max-height:180px; border-radius:6px; border:1px solid #e0ddd8; cursor:pointer; transition:opacity 0.12s; object-fit:cover; }
+  .entry-img:hover { opacity:0.85; }
+  #img-preview-area { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .preview-thumb { position:relative; display:inline-block; }
+  .preview-thumb img { width:72px; height:52px; object-fit:cover; border-radius:5px; border:1px solid #e0ddd8; }
+  .preview-thumb .remove-img { position:absolute; top:-5px; right:-5px; background:#e85c4a; color:#fff; border:none; border-radius:50%; width:16px; height:16px; font-size:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; line-height:1; }
+  .attach-btn { background:none; border:1.5px solid #e0ddd8; border-radius:5px; padding:4px 10px; font-size:10.5px; font-family:monospace; color:#aaa; cursor:pointer; transition:all 0.12s; letter-spacing:0.04em; }
+  .attach-btn:hover { border-color:#2d6a4f; color:#2d6a4f; }
+  /* Lightbox */
+  #lightbox { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:999; align-items:center; justify-content:center; cursor:zoom-out; }
+  #lightbox.open { display:flex; }
+  #lightbox img { max-width:90vw; max-height:90vh; border-radius:8px; box-shadow:0 8px 40px rgba(0,0,0,0.5); }
+
   /* ADD ENTRY */
   #add-entry-area { padding:14px 32px 22px; background:#f5f5f0; border-top:1px solid #e8e8e0; }
   #add-entry-box { background:#fff; border:1.5px solid #e0ddd8; border-radius:10px; padding:14px 16px; box-shadow:0 1px 8px rgba(0,0,0,0.04); }
@@ -149,19 +177,82 @@
 <div id="sidebar">
   <div id="sidebar-header">
     <h1>Client Hub</h1>
-    <div id="client-count">0 clients</div>
+    <div id="client-count">7 clients</div>
   </div>
   <div id="search-wrap">
-    <input id="search" type="text" placeholder="Search clients…" oninput="renderClients()" />
+    <input id="search" type="text" placeholder="Search clients…" oninput="renderClients()">
   </div>
-  <div id="cat-filters"></div>
-  <div id="client-list"></div>
+  <div id="cat-filters"><button class="cat-btn active" onclick="setCat(&#39;All&#39;)">All</button><button class="cat-btn" onclick="setCat(&#39;Gregory&#39;)">Gregory</button><button class="cat-btn" onclick="setCat(&#39;Phillipe&#39;)">Phillipe</button><button class="cat-btn" onclick="setCat(&#39;Jean-Louis&#39;)">Jean-Louis</button></div>
+  <div id="client-list"><button class="client-card" style="border-left-color:#2d6a4f" onclick="selectClient(1777973747211)">
+      <div>
+        <div class="client-name">De Wit Hospitality</div>
+        <div class="client-cat">Gregory</div>
+      </div>
+      <div class="client-meta">
+        
+        <span class="entry-badge">8</span>
+      </div>
+    </button><button class="client-card" style="border-left-color:#2d6a4f" onclick="selectClient(1777984976948)">
+      <div>
+        <div class="client-name">DR VAN DROOGENBROECK</div>
+        <div class="client-cat">Gregory</div>
+      </div>
+      <div class="client-meta">
+        
+        <span class="entry-badge">9</span>
+      </div>
+    </button><button class="client-card" style="border-left-color:#2d6a4f" onclick="selectClient(1778055065387)">
+      <div>
+        <div class="client-name">KOBUSCO</div>
+        <div class="client-cat">Phillipe</div>
+      </div>
+      <div class="client-meta">
+        
+        <span class="entry-badge">14</span>
+      </div>
+    </button><button class="client-card" style="border-left-color:#2d6a4f" onclick="selectClient(1778071685328)">
+      <div>
+        <div class="client-name">MISC IT</div>
+        <div class="client-cat">Phillipe</div>
+      </div>
+      <div class="client-meta">
+        
+        <span class="entry-badge">5</span>
+      </div>
+    </button><button class="client-card" style="border-left-color:#2d6a4f" onclick="selectClient(1778073723229)">
+      <div>
+        <div class="client-name">MULTIPOL</div>
+        <div class="client-cat">Jean-Louis</div>
+      </div>
+      <div class="client-meta">
+        
+        <span class="entry-badge">5</span>
+      </div>
+    </button><button class="client-card" style="border-left-color:#2d6a4f" onclick="selectClient(1778149364997)">
+      <div>
+        <div class="client-name">RTK</div>
+        <div class="client-cat">Phillipe</div>
+      </div>
+      <div class="client-meta">
+        
+        <span class="entry-badge">3</span>
+      </div>
+    </button><button class="client-card" style="border-left-color:#2d6a4f" onclick="selectClient(1777992139666)">
+      <div>
+        <div class="client-name">UNIK ANTWEPR</div>
+        <div class="client-cat">Gregory</div>
+      </div>
+      <div class="client-meta">
+        
+        <span class="entry-badge">1</span>
+      </div>
+    </button></div>
   <div id="add-client-area">
     <button id="add-client-btn" onclick="showAddClient()">+ Add client</button>
     <div id="add-client-form">
-      <input id="new-client-name" type="text" placeholder="Client name" onkeydown="if(event.key==='Enter')saveNewClient()" />
+      <input id="new-client-name" type="text" placeholder="Client name" onkeydown="if(event.key===&#39;Enter&#39;)saveNewClient()">
       <select id="new-client-cat">
-        <option>Corporate</option><option>SME</option><option>Individual</option><option>Non-profit</option>
+        <option>Gregory</option><option>Phillipe</option><option>Jean-Louis</option>
       </select>
       <div class="form-btns">
         <button class="btn-save" onclick="saveNewClient()">Add</button>
@@ -189,53 +280,84 @@
       <div style="display:flex;align-items:center;">
         <div id="type-tabs"></div>
         <label id="show-done-label">
-          <input type="checkbox" id="show-done" checked onchange="renderEntries()" />
+          <input type="checkbox" id="show-done" checked="" onchange="renderEntries()">
           SHOW DONE
         </label>
       </div>
     </div>
     <div id="entries-list"></div>
     <div id="add-entry-area">
+      <!-- regular note input -->
       <div id="add-entry-box">
         <div id="type-select-row"></div>
-        <textarea id="new-text" rows="3" placeholder="Add a note…" oninput="onNewTextInput()" onkeydown="if((event.metaKey||event.ctrlKey)&&event.key==='Enter')saveEntry()"></textarea>
+        <textarea id="new-text" rows="3" placeholder="Add a note…" oninput="onNewTextInput()" onkeydown="if((event.metaKey||event.ctrlKey)&amp;&amp;event.key===&#39;Enter&#39;)saveEntry()"></textarea>
+        <div id="img-preview-area"></div>
         <div id="add-entry-footer">
-          <span id="add-entry-hint">⌘+Enter to save</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button class="attach-btn" onclick="document.getElementById(&#39;img-upload&#39;).click()">📎 screenshot</button>
+            <input type="file" id="img-upload" accept="image/*" multiple="" style="display:none" onchange="handleImgUpload(event)">
+            <span id="add-entry-hint" style="font-size:10px;color:#ccc;font-family:monospace;">⌘+Enter to save</span>
+          </div>
           <button id="save-btn" onclick="saveEntry()">Save</button>
+        </div>
+      </div>
+      <!-- file input (shown when FILE tab active) -->
+      <div id="add-file-box">
+        <input id="new-file-name" type="text" placeholder="File name  (e.g. Jaarrekening 2024.pdf)" oninput="onFileInput()">
+        <input id="new-file-url" type="text" placeholder="OneDrive link  (paste URL here)" oninput="onFileInput()" onkeydown="if((event.metaKey||event.ctrlKey)&amp;&amp;event.key===&#39;Enter&#39;)saveFile()">
+        <div id="add-file-footer">
+          <span style="font-size:10px;color:#ccc;font-family:monospace;">⌘+Enter to save</span>
+          <button id="save-file-btn" onclick="saveFile()">Save</button>
         </div>
       </div>
     </div>
   </div>
 </div>
 
+<!-- LIGHTBOX -->
+<div id="lightbox" onclick="closeLightbox()"><img id="lightbox-img" src="file:///C:/Users/murun/Downloads/client-hub_7.html"></div>
+
 <script>
 // ── DATA ──────────────────────────────────────────────────────────────────────
-const CATS = ['All','Corporate','SME','Individual','Non-profit'];
-const TYPES = ['update','memo','question','todo'];
-const TYPE_ICONS = { update:'↑', memo:'◈', question:'?', todo:'○' };
+const CATS = ['All','Gregory','Phillipe','Jean-Louis'];
+const TYPES = ['memo','question','todo','file','feedback'];
+const TYPE_ICONS = { memo:'◈', question:'?', todo:'○', file:'⇗', feedback:'★' };
 const TAG = {
-  update:  { bg:'#e8f4fd', text:'#1a6fa8', border:'#a8d4f0' },
-  memo:    { bg:'#fdf3e8', text:'#a86a1a', border:'#f0c8a8' },
-  question:{ bg:'#f3e8fd', text:'#6a1aa8', border:'#c8a8f0' },
-  todo:    { bg:'#e8fdf3', text:'#1aa86a', border:'#a8f0c8' },
+  memo:     { bg:'#fdf3e8', text:'#a86a1a', border:'#f0c8a8' },
+  question: { bg:'#f3e8fd', text:'#6a1aa8', border:'#c8a8f0' },
+  todo:     { bg:'#e8fdf3', text:'#1aa86a', border:'#a8f0c8' },
+  file:     { bg:'#fdf0f0', text:'#a81a1a', border:'#f0a8a8' },
+  feedback: { bg:'#fffbe8', text:'#a89a1a', border:'#f0e4a8' },
 };
 
 function load(key, def) { try { return JSON.parse(localStorage.getItem(key)) ?? def; } catch { return def; } }
 function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
 
-const SEED_CLIENTS = [{"id":1777973747211,"name":"De Wit Hospitality","category":"Corporate"},{"id":1777984976948,"name":"DR VAN DROOGENBROECK","category":"Corporate"},{"id":1777992139666,"name":"UNIK ANTWEPR","category":"Corporate"},{"id":1778055065387,"name":"KOBUSCO","category":"Corporate"},{"id":1778071685328,"name":"MISC IT","category":"Corporate"},{"id":1778073723229,"name":"MULTIPOL","category":"Corporate"},{"id":1778149364997,"name":"RTK","category":"Corporate"}];
+const SEED_CLIENTS = [{"id":1777973747211,"name":"De Wit Hospitality","category":"Gregory"},{"id":1777984976948,"name":"DR VAN DROOGENBROECK","category":"Gregory"},{"id":1777992139666,"name":"UNIK ANTWEPR","category":"Gregory"},{"id":1778055065387,"name":"KOBUSCO","category":"Phillipe"},{"id":1778071685328,"name":"MISC IT","category":"Phillipe"},{"id":1778073723229,"name":"MULTIPOL","category":"Jean-Louis"},{"id":1778149364997,"name":"RTK","category":"Phillipe"}];
 const SEED_ENTRIES = {"1777973747211":[{"id":1777980678648,"type":"question","text":"wagenpark: wat is datum van de aankoop? hierbij kijken we naar datum bestelbon?if so,  deze vind ik niet terug op de t-schijf\nnadien --> VAA toelichten","date":"2026-05-05T11:31:18.648Z","done":false},{"id":1777980572693,"type":"memo","text":"Er zitten nog enkele facturen mbt brandstofkosten in de R614311 terwijl deze afzonderlijk geboekt moeten worden? \nPlug-in Hybride na 01/07/2023 \n\nook werd btw saldo van rooster 72 geboekt op 4512\n\nook werd bij loonverwerking - verschil uitbetaling nettoloon & DLO niet gecorrigeerd via R/C\n\nFouten vorige boeker","date":"2026-05-05T11:29:32.693Z","done":false},{"id":1777980215487,"type":"question","text":"Geen VAA voor internet/telefonie via SD worx mbt 2025 --> zie sd worx \"berekening VAA/looncomponent\"\nvia Filotax bijkomende aangifte doen?","date":"2026-05-05T11:23:35.487Z","done":false},{"id":1777979986862,"type":"question","text":"Na verwerking laatste uitgavenstaat --> wat overblijft --> alle betalingen rechtstreeks id kosten & alle facturen verrekenen met R/C","date":"2026-05-05T11:19:46.862Z","done":false},{"id":1777976288241,"type":"todo","text":"Ontbrekende uitgavenstaat : 697,50EUR afgegaan op 16/07.","date":"2026-05-05T10:18:08.241Z","done":false},{"id":1777975838171,"type":"memo","text":"Onkostenvergoeding: nog 1000EUR toegevoegd obv loonattest SD\nDe eerste 4 maanden 250EUR toegekend ipv 500","date":"2026-05-05T10:10:38.171Z","done":false},{"id":1777974595788,"type":"memo","text":"DIVPOS: op te stellen factuur geristorneerd : bonusfactur verwerkt in Q1 2026 : ok.","date":"2026-05-05T09:49:55.788Z","done":false},{"id":1777973789309,"type":"memo","text":"Start Silverfin: 17%","date":"2026-05-05T09:36:29.309Z","done":false}],"1777984976948":[{"id":1777985384436,"type":"update","text":"bij opening fin dagboek bleek ook dat niet alle coda's waren ingelezen tot 31/12","date":"2026-05-05T12:49:44.436Z","done":false},{"id":1777985308529,"type":"todo","text":"Leverancier DPG --> betalingen rechtstreeks naar 612300","date":"2026-05-05T12:48:28.529Z","done":false},{"id":1777985293072,"type":"todo","text":"Log check huur / 618100","date":"2026-05-05T12:48:13.072Z","done":false},{"id":1777985252392,"type":"todo","text":"facturen zelf toe te voegen: \n* FILOTAX\n*SD WORX (waarom beland deze niet automatisch in CF?)","date":"2026-05-05T12:47:32.392Z","done":false},{"id":1777985207256,"type":"memo","text":"SV werkdossier 100% voor BJ2024 --> hierop sterk baseren","date":"2026-05-05T12:46:47.256Z","done":false},{"id":1777985157676,"type":"todo","text":"inkomsten cons filteren obv commentaar; allesbehalve \"sum up\" --> riziv","date":"2026-05-05T12:45:57.676Z","done":false},{"id":1777985119918,"type":"todo","text":"Check inkomsten ; daarin zetten ook bedragen op debet?!","date":"2026-05-05T12:45:19.918Z","done":false},{"id":1777985097469,"type":"question","text":"in welke mate is opsplitsing inkomsten van belang?\n\nIf so, alles behalve \"sum up\" --> RIZIV?","date":"2026-05-05T12:44:57.469Z","done":false},{"id":1777985007391,"type":"memo","text":"WB: \"Droogenbroeck\"","date":"2026-05-05T12:43:27.391Z","done":false}],"1777992139666":[{"id":1777992146973,"type":"update","text":"•\tCorr adobe matching\n•\tDiverse lev: 146 : credit als aankoop geboekt? \n•\tMange tout – rechtstreeks id kosten maar er is fooi!\n•\tOpnieuw de uitgaven MC van maart nog dubbelchecken. Id mate van het mogelijke matchen met bonnen adhv data / beschrijving & dan in bulk het betalingsverschil als koersverschil aanduiden; \n•\tIB – controle moet nog gedaan worden!\n•\tGeen ontbr inv fiches\n•\tAf'en gedaan?\n•\tLoon gedaan? \n•\tBtw gedaan\n•","date":"2026-05-05T14:42:26.973Z","done":false}],"1778055065387":[{"id":1778060470774,"type":"todo","text":"Mail met ontbrekende facturen\n+ zie questions rubriek\nook redelijk veel aan overlopende rekeningen: samen met Jonas opkuisen","date":"2026-05-06T09:41:10.774Z","done":false},{"id":1778060410901,"type":"question","text":"AFLOSSING VAN KLANT WAGEMANS klaar? volgens boekhouding nog 1 aflossing te gaan maar gestopt sinds 11/2025. Onderling akkoord?","date":"2026-05-06T09:40:10.901Z","done":false},{"id":1778059343814,"type":"question","text":"Aflossingstabel ontbreekt ; maandelijkse aflossing = 450,11EUR","date":"2026-05-06T09:22:23.814Z","done":false},{"id":1778059066537,"type":"memo","text":"p3 aflossingstabel ontbreekt ; zie divese; opgeladen door katrien","date":"2026-05-06T09:17:46.537Z","done":false},{"id":1778057328428,"type":"todo","text":"489 MET HANOS","date":"2026-05-06T08:48:48.428Z","done":true},{"id":1778057316538,"type":"todo","text":"BET VERSCHIL HEDIN","date":"2026-05-06T08:48:36.538Z","done":true},{"id":1778056789120,"type":"todo","text":"bu : 260047 veranderen!","date":"2026-05-06T08:39:49.120Z","done":true},{"id":1778056153752,"type":"todo","text":"CHECK R64 --> 640300","date":"2026-05-06T08:29:13.752Z","done":true},{"id":1778056108897,"type":"todo","text":"LONEN 03","date":"2026-05-06T08:28:28.897Z","done":true},{"id":1778055795426,"type":"todo","text":"L DIVERSEN LEGEN?","date":"2026-05-06T08:23:15.426Z","done":true},{"id":1778055749061,"type":"question","text":"TOF WALIDI L : juist?","date":"2026-05-06T08:22:29.061Z","done":false},{"id":1778055193789,"type":"update","text":"Ontbr. aflossingstabel 499100","date":"2026-05-06T08:13:13.789Z","done":false},{"id":1778055166363,"type":"todo","text":"leningen Q1","date":"2026-05-06T08:12:46.363Z","done":true},{"id":1778055118315,"type":"question","text":"Overzicht op welke facturen betaling op 05/01 op betrekking heeft? 21 675,70EUR betaald. Wellicht incl. interesten? If so, matching obv facturen niet mogelijk","date":"2026-05-06T08:11:58.315Z","done":false}],"1778071685328":[{"id":1778072248963,"type":"memo","text":"Done: opkuising ljisten, bv amazon leveranciers; btw; lonen; inv fiche gecreeerd voor r234; af'en ; bet verschil geraamde belastingen,...","date":"2026-05-06T12:57:28.963Z","done":false},{"id":1778071797398,"type":"todo","text":"Pluxee factuur ( zie onbekende leverancier)","date":"2026-05-06T12:49:57.398Z","done":false},{"id":1778071785139,"type":"todo","text":"uitgavenstaten kredietkaarten","date":"2026-05-06T12:49:45.139Z","done":false},{"id":1778071775606,"type":"todo","text":"* Keytrade BU","date":"2026-05-06T12:49:35.606Z","done":false},{"id":1778071749350,"type":"memo","text":"Na verwerking van Keytrade Bankuittreksels (betaling IPT uitgaven) & MC-uitgavenstaat zal lijst van leveranciers sig. verkorten & verkleinen","date":"2026-05-06T12:49:09.350Z","done":false}],"1778073723229":[{"id":1778074856635,"type":"question","text":"499100: terugbetaling v FOD Financiën. Alleen vind ik geen overeenstemmend bedrag op de actiefzijde? Waarop heeft deze juist betrekking? Correctie op de venb van vorig BJ (en)?","date":"2026-05-06T13:40:56.635Z","done":false},{"id":1778074291543,"type":"question","text":"Moeite nemen om de ingehouden RV op ontvangen bankintresten (spaarr) te verwerken? Vermindering van verschuldigde bel = insignificant","date":"2026-05-06T13:31:31.543Z","done":false},{"id":1778074048160,"type":"question","text":"Uitgavenstaten ontbreken!","date":"2026-05-06T13:27:28.160Z","done":false},{"id":1778073925025,"type":"memo","text":"Terugbetaling laadkosten EQE van Q2 2025 dubbel betaald aan zichzelf. \nOp 02/07  & 05/01/2026","date":"2026-05-06T13:25:25.025Z","done":false},{"id":1778073741350,"type":"memo","text":"Stopzetting loon vanaf 02/2026","date":"2026-05-06T13:22:21.350Z","done":false}],"1778149364997":[{"id":1778150107025,"type":"memo","text":"Venn in fin moeilijheden - bewust weinig moeite ingestoken & het zo basic mogelijk gehouden.","date":"2026-05-07T10:35:07.025Z","done":false},{"id":1778149411470,"type":"todo","text":"Zie SV factuur Gabriels --> ontbrekende markeren in PDF","date":"2026-05-07T10:23:31.470Z","done":true},{"id":1778149385352,"type":"question","text":"499100: nieuwe lening. Aflossingstabel aanwezig?","date":"2026-05-07T10:23:05.352Z","done":false}]};
 
 // Seed localStorage only if empty (first load on new device/browser)
 if (!localStorage.getItem('ch_clients')) localStorage.setItem('ch_clients', JSON.stringify(SEED_CLIENTS));
 if (!localStorage.getItem('ch_entries')) localStorage.setItem('ch_entries', JSON.stringify(SEED_ENTRIES));
 
+// Migrate existing clients to partner categories
+(function migrateCategories() {
+  const partnerMap = {
+    1777973747211: 'Gregory', 1777984976948: 'Gregory', 1777992139666: 'Gregory',
+    1778055065387: 'Phillipe', 1778071685328: 'Phillipe', 1778149364997: 'Phillipe',
+    1778073723229: 'Jean-Louis',
+  };
+  const stored = load('ch_clients', []);
+  const updated = stored.map(c => partnerMap[c.id] ? { ...c, category: partnerMap[c.id] } : c);
+  save('ch_clients', updated);
+})();
+
 let clients  = load('ch_clients', SEED_CLIENTS);
 let entries  = load('ch_entries', SEED_ENTRIES);   // { clientId: [entry, …] }
 let selected = null;
 let catFilter = 'All';
 let entryFilter = 'all';
-let newType = 'update';
+let newType = 'memo';
 
 function persist() {
   save('ch_clients', clients);
@@ -264,7 +386,7 @@ function renderClients() {
   const list = clients.filter(c =>
     c.name.toLowerCase().includes(q) &&
     (catFilter==='All' || c.category===catFilter)
-  );
+  ).sort((a,b) => a.name.localeCompare(b.name));
   document.getElementById('client-count').textContent = clients.length + ' clients';
   const el = document.getElementById('client-list');
   if (!list.length) { el.innerHTML = '<div style="color:#555;font-size:12px;padding:16px 0;text-align:center;">No clients found</div>'; return; }
@@ -337,7 +459,20 @@ function renderTypeTabs() {
     </button>`
   ).join('');
 }
-function setEntryFilter(t) { entryFilter=t; renderTypeTabs(); renderEntries(); }
+function setEntryFilter(t) {
+  entryFilter = t;
+  if (t !== 'all') { newType = t; }
+  renderTypeTabs();
+  renderEntries();
+  if (t === 'file') {
+    document.getElementById('add-entry-box').style.display = 'none';
+    document.getElementById('add-file-box').style.display = 'block';
+  } else {
+    document.getElementById('add-entry-box').style.display = 'block';
+    document.getElementById('add-file-box').style.display = 'none';
+    renderTypeSelector();
+  }
+}
 
 let editingId = null;
 
@@ -356,6 +491,25 @@ function renderEntries() {
     const isDone = e.done;
     const isEditing = editingId === e.id;
 
+    // FILE entry — rendered as clickable link
+    if (e.type === 'file') {
+      const ext = e.fileName ? e.fileName.split('.').pop().toLowerCase() : '';
+      return `<div class="entry-item" style="border-color:${tag.border}">
+        <div class="entry-inner">
+          <span class="entry-icon" style="color:${tag.text}">⇗</span>
+          <div class="entry-body">
+            <div class="entry-meta">
+              <span class="type-badge" style="background:${tag.bg};color:${tag.text};border-color:${tag.border}">file</span>
+              <span class="entry-date">${fmtDate(e.date)}</span>
+              ${ext ? `<span class="file-ext">${ext}</span>` : ''}
+            </div>
+            <a class="file-link" href="${esc(e.url)}" target="_blank" rel="noopener">⇗ ${esc(e.fileName||e.url)}</a>
+          </div>
+          <button class="del-btn" onclick="deleteEntry(${e.id})" title="Delete">×</button>
+        </div>
+      </div>`;
+    }
+
     let leftEl;
     if (e.type==='todo') {
       leftEl = `<button class="todo-check${isDone?' checked':''}" onclick="toggleDone(${e.id})" title="Toggle done"></button>`;
@@ -364,7 +518,7 @@ function renderEntries() {
     }
 
     if (isEditing) {
-      const typeBtns = TYPES.map(t => {
+      const typeBtns = TYPES.filter(t => t !== 'file').map(t => {
         const tg = TAG[t];
         const act = e.type===t;
         return `<button class="edit-type-btn" onclick="setEditType(${e.id},'${t}')" style="${act?`background:${tg.bg};color:${tg.text};border-color:${tg.border}`:''}">
@@ -399,6 +553,7 @@ function renderEntries() {
             <span class="entry-date">${fmtDate(e.date)}</span>
           </div>
           <div class="entry-text">${esc(e.text)}</div>
+          ${e.images && e.images.length ? `<div class="entry-images">${e.images.map(src=>`<img class="entry-img" src="${src}" onclick="openLightbox('${src}')" title="Click to enlarge" />`).join('')}</div>` : ''}
         </div>
         <button class="edit-btn" onclick="startEdit(${e.id})" title="Edit">✎</button>
         <button class="del-btn" onclick="deleteEntry(${e.id})" title="Delete">×</button>
@@ -457,9 +612,90 @@ function deleteEntry(entryId) {
   renderClients();
 }
 
+// ── IMAGE HANDLING ────────────────────────────────────────────────────────────
+let pendingImages = []; // base64 strings waiting to be saved with entry
+
+function handleImgUpload(event) {
+  const files = Array.from(event.target.files);
+  files.forEach(file => readImageFile(file));
+  event.target.value = '';
+}
+
+function readImageFile(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    pendingImages.push(e.target.result);
+    renderImgPreviews();
+    updateSaveBtn();
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderImgPreviews() {
+  const area = document.getElementById('img-preview-area');
+  area.innerHTML = pendingImages.map((src, i) =>
+    `<div class="preview-thumb">
+      <img src="${src}" />
+      <button class="remove-img" onclick="removePreviewImg(${i})">×</button>
+    </div>`
+  ).join('');
+}
+
+function removePreviewImg(i) {
+  pendingImages.splice(i, 1);
+  renderImgPreviews();
+  updateSaveBtn();
+}
+
+function updateSaveBtn() {
+  const v = document.getElementById('new-text').value.trim();
+  document.getElementById('save-btn').classList.toggle('ready', !!(v || pendingImages.length));
+}
+
+// Paste screenshots directly into the note box
+document.addEventListener('paste', e => {
+  if (!selected || entryFilter === 'file') return;
+  const items = Array.from(e.clipboardData.items);
+  items.forEach(item => {
+    if (item.type.startsWith('image/')) {
+      readImageFile(item.getAsFile());
+    }
+  });
+});
+
+function openLightbox(src) {
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+}
+
+// ── IMAGE HANDLING ─────────────────────────────────────────────────────────────
+function onFileInput() {
+  const name = document.getElementById('new-file-name').value.trim();
+  const url  = document.getElementById('new-file-url').value.trim();
+  document.getElementById('save-file-btn').classList.toggle('ready', !!(name && url));
+}
+function saveFile() {
+  if (!selected) return;
+  const fileName = document.getElementById('new-file-name').value.trim();
+  const url      = document.getElementById('new-file-url').value.trim();
+  if (!fileName || !url) return;
+  if (!entries[selected.id]) entries[selected.id] = [];
+  entries[selected.id].unshift({ id: Date.now(), type: 'file', fileName, url, date: new Date().toISOString() });
+  persist();
+  document.getElementById('new-file-name').value = '';
+  document.getElementById('new-file-url').value  = '';
+  document.getElementById('save-file-btn').classList.remove('ready');
+  renderEntries();
+  renderTypeTabs();
+  renderClients();
+}
+
 // ── ADD ENTRY ─────────────────────────────────────────────────────────────────
 function renderTypeSelector() {
-  document.getElementById('type-select-row').innerHTML = TYPES.map(t => {
+  document.getElementById('type-select-row').innerHTML = TYPES.filter(t => t !== 'file').map(t => {
     const tag = TAG[t];
     const active = newType===t;
     return `<button class="type-sel-btn" onclick="setNewType('${t}')" style="${active?`background:${tag.bg};color:${tag.text};border-color:${tag.border}`:''}">
@@ -468,19 +704,17 @@ function renderTypeSelector() {
   }).join('');
 }
 function setNewType(t) { newType=t; renderTypeSelector(); }
-function onNewTextInput() {
-  const v = document.getElementById('new-text').value.trim();
-  const btn = document.getElementById('save-btn');
-  btn.classList.toggle('ready', !!v);
-}
+function onNewTextInput() { updateSaveBtn(); }
 function saveEntry() {
   if (!selected) return;
   const text = document.getElementById('new-text').value.trim();
-  if (!text) return;
+  if (!text && !pendingImages.length) return;
   if (!entries[selected.id]) entries[selected.id]=[];
-  entries[selected.id].unshift({ id: Date.now(), type: newType, text, date: new Date().toISOString(), done: false });
+  entries[selected.id].unshift({ id: Date.now(), type: newType, text, images: [...pendingImages], date: new Date().toISOString(), done: false });
   persist();
   document.getElementById('new-text').value='';
+  pendingImages = [];
+  renderImgPreviews();
   document.getElementById('save-btn').classList.remove('ready');
   renderEntries();
   renderTypeTabs();
@@ -494,5 +728,6 @@ function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').re
 renderCatFilters();
 renderClients();
 </script>
-</body>
-</html>
+
+
+</body></html>
