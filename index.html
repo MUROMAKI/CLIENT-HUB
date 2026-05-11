@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Client Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&family=Libre+Baskerville:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body { font-family: 'DM Sans', sans-serif; background: #f5f5f0; display: flex; height: 100vh; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+  input, textarea, select, button { font-family: inherit; }
+  input:focus, textarea:focus, select:focus { outline: none; }
+
+  /* LEFT PANEL */
+  #sidebar {
+    width: 280px; flex-shrink: 0;
+    background: #1a1a18;
+    display: flex; flex-direction: column;
+    border-right: 1px solid #2a2a28;
+    height: 100vh;
+  }
+  #sidebar-header { padding: 24px 20px 14px; }
+  #sidebar-header h1 { font-family: 'DM Serif Display', serif; font-size: 21px; color: #f0ede8; letter-spacing: -0.02em; font-weight: 400; }
+  #client-count { font-size: 11px; color: #555; font-family: monospace; margin-top: 3px; }
+  #search-wrap { padding: 0 14px 10px; }
+  #search { width: 100%; background: #2a2a28; border: 1px solid #333; border-radius: 6px; padding: 8px 12px; color: #e0ddd8; font-size: 12.5px; }
+  #search::placeholder { color: #555; }
+  #cat-filters { padding: 0 14px 10px; display: flex; gap: 4px; flex-wrap: wrap; }
+  .cat-btn { background: #2a2a28; border: none; border-radius: 4px; padding: 3px 8px; color: #666; font-size: 10px; font-family: monospace; cursor: pointer; letter-spacing: 0.04em; transition: all 0.12s; }
+  .cat-btn.active { background: #2d6a4f; color: #fff; }
+  #client-list { flex: 1; overflow-y: auto; padding: 0 14px; }
+  .client-card {
+    background: #fff; border: 1.5px solid #e8e8e0;
+    border-left-width: 4px;
+    border-radius: 8px; padding: 12px 14px;
+    cursor: pointer; width: 100%; text-align: left;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 6px;
+    transition: all 0.15s; font-family: inherit;
+  }
+  .client-card:hover { box-shadow: 0 2px 12px rgba(45,106,79,0.12); border-color: #2d6a4f !important; }
+  .client-card.selected { border-color: #2d6a4f !important; box-shadow: 0 2px 12px rgba(45,106,79,0.18); }
+  .client-name { font-family: 'DM Serif Display', serif; font-size: 14.5px; color: #1a1a18; font-weight: 400; }
+  .client-cat { font-size: 10.5px; color: #999; font-family: monospace; margin-top: 2px; letter-spacing: 0.04em; }
+  .client-meta { display: flex; align-items: center; gap: 7px; }
+  .overdue-dot { width: 7px; height: 7px; border-radius: 50%; background: #e85c4a; flex-shrink: 0; }
+  .entry-badge { background: #2a2a28; color: #888; border-radius: 20px; padding: 2px 9px; font-size: 10.5px; font-family: monospace; }
+  #add-client-area { padding: 14px; }
+  #add-client-btn {
+    width: 100%; background: none; border: 1.5px dashed #333;
+    border-radius: 7px; padding: 9px; color: #555; font-size: 12px;
+    cursor: pointer; transition: all 0.15s;
+  }
+  #add-client-btn:hover { border-color: #2d6a4f; color: #2d6a4f; }
+  #add-client-form { background: #2a2a28; border-radius: 8px; padding: 12px; display: none; }
+  #add-client-form input, #add-client-form select {
+    width: 100%; background: #1a1a18; border: 1px solid #333; border-radius: 5px;
+    padding: 7px 10px; color: #e0ddd8; font-size: 12px; margin-bottom: 7px;
+  }
+  #add-client-form select option { background: #1a1a18; }
+  .form-btns { display: flex; gap: 6px; }
+  .btn-save { flex:1; background:#2d6a4f; border:none; border-radius:5px; padding:7px; color:#fff; font-size:11px; cursor:pointer; }
+  .btn-cancel { flex:1; background:#333; border:none; border-radius:5px; padding:7px; color:#aaa; font-size:11px; cursor:pointer; }
+
+  /* RIGHT PANEL */
+  #main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+  #empty-state { flex:1; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:10px; }
+  #empty-state h2 { font-family:'DM Serif Display',serif; font-size:30px; color:#d0cdc8; font-weight:400; letter-spacing:-0.03em; }
+  #empty-state p { font-family:'Libre Baskerville',serif; font-style:italic; color:#bbb; font-size:13px; }
+  #detail { display:none; flex-direction:column; flex:1; overflow:hidden; }
+  #detail-header { padding: 22px 32px 0; background: #f5f5f0; border-bottom: 1px solid #e0ddd8; }
+  #detail-title-row { display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+  #back-btn { background:none; border:none; cursor:pointer; color:#999; font-size:20px; line-height:1; padding:0; transition:color 0.12s; }
+  #back-btn:hover { color:#2d6a4f; }
+  #client-title { font-family:'DM Serif Display',serif; font-size:26px; color:#1a1a18; letter-spacing:-0.03em; font-weight:400; }
+  #client-subtitle { font-size:11px; color:#999; font-family:monospace; margin-top:2px; }
+  #type-tabs { display:flex; gap:0; }
+  .type-tab {
+    background:none; border:none; border-bottom:2px solid transparent;
+    padding:8px 14px; cursor:pointer; font-size:11px; font-family:monospace;
+    color:#999; letter-spacing:0.04em; transition:all 0.12s;
+  }
+  .type-tab.active { border-bottom-color:#2d6a4f; color:#2d6a4f; }
+  .tab-count { border-radius:10px; padding:1px 6px; margin-left:3px; font-size:9.5px; background:#f0f0eb; }
+  .type-tab.active .tab-count { background:#e8f4ee; }
+  #show-done-label { display:flex; align-items:center; gap:6px; font-size:10.5px; color:#999; font-family:monospace; cursor:pointer; padding:8px 14px; margin-left:auto; }
+  #show-done { accent-color:#2d6a4f; }
+  #entries-list { flex:1; overflow-y:auto; padding:20px 32px; }
+  .no-entries { text-align:center; color:#bbb; font-size:13px; margin-top:40px; font-family:'Libre Baskerville',serif; font-style:italic; }
+
+  /* ENTRY ITEMS */
+  .entry-item {
+    background:#fff; border:1px solid #e0ddd8; border-radius:6px;
+    padding:12px 14px; margin-bottom:8px; transition:all 0.15s;
+  }
+  .entry-item.done { background:#fafaf8; opacity:0.62; }
+  .entry-inner { display:flex; align-items:flex-start; gap:10px; }
+  .entry-icon { font-family:monospace; font-size:14px; flex-shrink:0; margin-top:1px; }
+  .todo-check {
+    width:17px; height:17px; border-radius:4px; border:2px solid #bbb;
+    background:transparent; cursor:pointer; flex-shrink:0; margin-top:1px;
+    display:flex; align-items:center; justify-content:center; padding:0; transition:all 0.12s;
+  }
+  .todo-check.checked { border-color:#2d6a4f; background:#2d6a4f; }
+  .todo-check.checked::after { content:'✓'; color:#fff; font-size:10px; }
+  .entry-body { flex:1; min-width:0; }
+  .entry-meta { display:flex; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap; }
+  .type-badge { border-radius:4px; padding:1px 7px; font-size:10px; font-family:monospace; letter-spacing:0.06em; text-transform:uppercase; border:1px solid; }
+  .entry-date { color:#bbb; font-size:11px; font-family:monospace; }
+  .entry-text { font-size:13.5px; color:#1a1a18; line-height:1.55; font-family:'Libre Baskerville',serif; }
+  .entry-item.done .entry-text { text-decoration:line-through; color:#999; }
+  .del-btn { background:none; border:none; cursor:pointer; color:#ccc; font-size:15px; flex-shrink:0; padding:0 3px; line-height:1; transition:color 0.12s; }
+  .del-btn:hover { color:#e85c4a; }
+
+  /* EDIT MODE */
+  .entry-item.editing { border-color:#2d6a4f !important; box-shadow:0 0 0 2px rgba(45,106,79,0.12); }
+  .edit-textarea {
+    width:100%; border:none; resize:none; font-size:13.5px;
+    font-family:'Libre Baskerville',serif; color:#1a1a18; line-height:1.55;
+    background:transparent; border-bottom:1.5px solid #2d6a4f; padding-bottom:3px;
+  }
+  .edit-actions { display:flex; gap:6px; margin-top:8px; align-items:center; }
+  .edit-type-btn { background:transparent; border:1.5px solid #e0ddd8; border-radius:4px; padding:3px 9px; font-size:10px; font-family:monospace; cursor:pointer; letter-spacing:0.05em; text-transform:uppercase; color:#aaa; transition:all 0.12s; }
+  .edit-type-btn.active-type { }
+  .edit-save { background:#2d6a4f; border:none; border-radius:5px; padding:5px 14px; color:#fff; font-size:11px; cursor:pointer; margin-left:auto; }
+  .edit-cancel { background:none; border:none; color:#bbb; font-size:11px; cursor:pointer; padding:5px 8px; }
+  .edit-btn { background:none; border:none; cursor:pointer; color:#ccc; font-size:12px; flex-shrink:0; padding:0 3px; line-height:1; transition:color 0.12s; }
+  .edit-btn:hover { color:#2d6a4f; }
+
+  /* ADD ENTRY */
+  #add-entry-area { padding:14px 32px 22px; background:#f5f5f0; border-top:1px solid #e8e8e0; }
+  #add-entry-box { background:#fff; border:1.5px solid #e0ddd8; border-radius:10px; padding:14px 16px; box-shadow:0 1px 8px rgba(0,0,0,0.04); }
+  #type-select-row { display:flex; gap:7px; margin-bottom:10px; flex-wrap:wrap; }
+  .type-sel-btn { background:transparent; border:1.5px solid #e0ddd8; border-radius:5px; padding:4px 12px; font-size:10.5px; font-family:monospace; cursor:pointer; letter-spacing:0.05em; text-transform:uppercase; color:#aaa; transition:all 0.12s; }
+  #new-text { width:100%; border:none; resize:none; font-size:13.5px; font-family:'Libre Baskerville',serif; color:#1a1a18; line-height:1.55; background:transparent; }
+  #add-entry-footer { display:flex; justify-content:space-between; align-items:center; margin-top:8px; }
+  #add-entry-hint { font-size:10px; color:#ccc; font-family:monospace; }
+  #save-btn { background:#e0ddd8; border:none; border-radius:6px; padding:8px 20px; color:#bbb; font-size:12px; cursor:default; transition:all 0.15s; }
+  #save-btn.ready { background:#2d6a4f; color:#fff; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div id="sidebar-header">
+    <h1>Client Hub</h1>
+    <div id="client-count">0 clients</div>
+  </div>
+  <div id="search-wrap">
+    <input id="search" type="text" placeholder="Search clients…" oninput="renderClients()" />
+  </div>
+  <div id="cat-filters"></div>
+  <div id="client-list"></div>
+  <div id="add-client-area">
+    <button id="add-client-btn" onclick="showAddClient()">+ Add client</button>
+    <div id="add-client-form">
+      <input id="new-client-name" type="text" placeholder="Client name" onkeydown="if(event.key==='Enter')saveNewClient()" />
+      <select id="new-client-cat">
+        <option>Corporate</option><option>SME</option><option>Individual</option><option>Non-profit</option>
+      </select>
+      <div class="form-btns">
+        <button class="btn-save" onclick="saveNewClient()">Add</button>
+        <button class="btn-cancel" onclick="hideAddClient()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN PANEL -->
+<div id="main">
+  <div id="empty-state">
+    <h2>Select a client</h2>
+    <p>to view and manage their notes, memos, and tasks</p>
+  </div>
+  <div id="detail">
+    <div id="detail-header">
+      <div id="detail-title-row">
+        <button id="back-btn" onclick="deselectClient()">←</button>
+        <div>
+          <div id="client-title"></div>
+          <div id="client-subtitle"></div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;">
+        <div id="type-tabs"></div>
+        <label id="show-done-label">
+          <input type="checkbox" id="show-done" checked onchange="renderEntries()" />
+          SHOW DONE
+        </label>
+      </div>
+    </div>
+    <div id="entries-list"></div>
+    <div id="add-entry-area">
+      <div id="add-entry-box">
+        <div id="type-select-row"></div>
+        <textarea id="new-text" rows="3" placeholder="Add a note…" oninput="onNewTextInput()" onkeydown="if((event.metaKey||event.ctrlKey)&&event.key==='Enter')saveEntry()"></textarea>
+        <div id="add-entry-footer">
+          <span id="add-entry-hint">⌘+Enter to save</span>
+          <button id="save-btn" onclick="saveEntry()">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const CATS = ['All','Corporate','SME','Individual','Non-profit'];
+const TYPES = ['update','memo','question','todo'];
+const TYPE_ICONS = { update:'↑', memo:'◈', question:'?', todo:'○' };
+const TAG = {
+  update:  { bg:'#e8f4fd', text:'#1a6fa8', border:'#a8d4f0' },
+  memo:    { bg:'#fdf3e8', text:'#a86a1a', border:'#f0c8a8' },
+  question:{ bg:'#f3e8fd', text:'#6a1aa8', border:'#c8a8f0' },
+  todo:    { bg:'#e8fdf3', text:'#1aa86a', border:'#a8f0c8' },
+};
+
+function load(key, def) { try { return JSON.parse(localStorage.getItem(key)) ?? def; } catch { return def; } }
+function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+const SEED_CLIENTS = [{"id":1777973747211,"name":"De Wit Hospitality","category":"Corporate"},{"id":1777984976948,"name":"DR VAN DROOGENBROECK","category":"Corporate"},{"id":1777992139666,"name":"UNIK ANTWEPR","category":"Corporate"},{"id":1778055065387,"name":"KOBUSCO","category":"Corporate"},{"id":1778071685328,"name":"MISC IT","category":"Corporate"},{"id":1778073723229,"name":"MULTIPOL","category":"Corporate"},{"id":1778149364997,"name":"RTK","category":"Corporate"}];
+const SEED_ENTRIES = {"1777973747211":[{"id":1777980678648,"type":"question","text":"wagenpark: wat is datum van de aankoop? hierbij kijken we naar datum bestelbon?if so,  deze vind ik niet terug op de t-schijf\nnadien --> VAA toelichten","date":"2026-05-05T11:31:18.648Z","done":false},{"id":1777980572693,"type":"memo","text":"Er zitten nog enkele facturen mbt brandstofkosten in de R614311 terwijl deze afzonderlijk geboekt moeten worden? \nPlug-in Hybride na 01/07/2023 \n\nook werd btw saldo van rooster 72 geboekt op 4512\n\nook werd bij loonverwerking - verschil uitbetaling nettoloon & DLO niet gecorrigeerd via R/C\n\nFouten vorige boeker","date":"2026-05-05T11:29:32.693Z","done":false},{"id":1777980215487,"type":"question","text":"Geen VAA voor internet/telefonie via SD worx mbt 2025 --> zie sd worx \"berekening VAA/looncomponent\"\nvia Filotax bijkomende aangifte doen?","date":"2026-05-05T11:23:35.487Z","done":false},{"id":1777979986862,"type":"question","text":"Na verwerking laatste uitgavenstaat --> wat overblijft --> alle betalingen rechtstreeks id kosten & alle facturen verrekenen met R/C","date":"2026-05-05T11:19:46.862Z","done":false},{"id":1777976288241,"type":"todo","text":"Ontbrekende uitgavenstaat : 697,50EUR afgegaan op 16/07.","date":"2026-05-05T10:18:08.241Z","done":false},{"id":1777975838171,"type":"memo","text":"Onkostenvergoeding: nog 1000EUR toegevoegd obv loonattest SD\nDe eerste 4 maanden 250EUR toegekend ipv 500","date":"2026-05-05T10:10:38.171Z","done":false},{"id":1777974595788,"type":"memo","text":"DIVPOS: op te stellen factuur geristorneerd : bonusfactur verwerkt in Q1 2026 : ok.","date":"2026-05-05T09:49:55.788Z","done":false},{"id":1777973789309,"type":"memo","text":"Start Silverfin: 17%","date":"2026-05-05T09:36:29.309Z","done":false}],"1777984976948":[{"id":1777985384436,"type":"update","text":"bij opening fin dagboek bleek ook dat niet alle coda's waren ingelezen tot 31/12","date":"2026-05-05T12:49:44.436Z","done":false},{"id":1777985308529,"type":"todo","text":"Leverancier DPG --> betalingen rechtstreeks naar 612300","date":"2026-05-05T12:48:28.529Z","done":false},{"id":1777985293072,"type":"todo","text":"Log check huur / 618100","date":"2026-05-05T12:48:13.072Z","done":false},{"id":1777985252392,"type":"todo","text":"facturen zelf toe te voegen: \n* FILOTAX\n*SD WORX (waarom beland deze niet automatisch in CF?)","date":"2026-05-05T12:47:32.392Z","done":false},{"id":1777985207256,"type":"memo","text":"SV werkdossier 100% voor BJ2024 --> hierop sterk baseren","date":"2026-05-05T12:46:47.256Z","done":false},{"id":1777985157676,"type":"todo","text":"inkomsten cons filteren obv commentaar; allesbehalve \"sum up\" --> riziv","date":"2026-05-05T12:45:57.676Z","done":false},{"id":1777985119918,"type":"todo","text":"Check inkomsten ; daarin zetten ook bedragen op debet?!","date":"2026-05-05T12:45:19.918Z","done":false},{"id":1777985097469,"type":"question","text":"in welke mate is opsplitsing inkomsten van belang?\n\nIf so, alles behalve \"sum up\" --> RIZIV?","date":"2026-05-05T12:44:57.469Z","done":false},{"id":1777985007391,"type":"memo","text":"WB: \"Droogenbroeck\"","date":"2026-05-05T12:43:27.391Z","done":false}],"1777992139666":[{"id":1777992146973,"type":"update","text":"•\tCorr adobe matching\n•\tDiverse lev: 146 : credit als aankoop geboekt? \n•\tMange tout – rechtstreeks id kosten maar er is fooi!\n•\tOpnieuw de uitgaven MC van maart nog dubbelchecken. Id mate van het mogelijke matchen met bonnen adhv data / beschrijving & dan in bulk het betalingsverschil als koersverschil aanduiden; \n•\tIB – controle moet nog gedaan worden!\n•\tGeen ontbr inv fiches\n•\tAf'en gedaan?\n•\tLoon gedaan? \n•\tBtw gedaan\n•","date":"2026-05-05T14:42:26.973Z","done":false}],"1778055065387":[{"id":1778060470774,"type":"todo","text":"Mail met ontbrekende facturen\n+ zie questions rubriek\nook redelijk veel aan overlopende rekeningen: samen met Jonas opkuisen","date":"2026-05-06T09:41:10.774Z","done":false},{"id":1778060410901,"type":"question","text":"AFLOSSING VAN KLANT WAGEMANS klaar? volgens boekhouding nog 1 aflossing te gaan maar gestopt sinds 11/2025. Onderling akkoord?","date":"2026-05-06T09:40:10.901Z","done":false},{"id":1778059343814,"type":"question","text":"Aflossingstabel ontbreekt ; maandelijkse aflossing = 450,11EUR","date":"2026-05-06T09:22:23.814Z","done":false},{"id":1778059066537,"type":"memo","text":"p3 aflossingstabel ontbreekt ; zie divese; opgeladen door katrien","date":"2026-05-06T09:17:46.537Z","done":false},{"id":1778057328428,"type":"todo","text":"489 MET HANOS","date":"2026-05-06T08:48:48.428Z","done":true},{"id":1778057316538,"type":"todo","text":"BET VERSCHIL HEDIN","date":"2026-05-06T08:48:36.538Z","done":true},{"id":1778056789120,"type":"todo","text":"bu : 260047 veranderen!","date":"2026-05-06T08:39:49.120Z","done":true},{"id":1778056153752,"type":"todo","text":"CHECK R64 --> 640300","date":"2026-05-06T08:29:13.752Z","done":true},{"id":1778056108897,"type":"todo","text":"LONEN 03","date":"2026-05-06T08:28:28.897Z","done":true},{"id":1778055795426,"type":"todo","text":"L DIVERSEN LEGEN?","date":"2026-05-06T08:23:15.426Z","done":true},{"id":1778055749061,"type":"question","text":"TOF WALIDI L : juist?","date":"2026-05-06T08:22:29.061Z","done":false},{"id":1778055193789,"type":"update","text":"Ontbr. aflossingstabel 499100","date":"2026-05-06T08:13:13.789Z","done":false},{"id":1778055166363,"type":"todo","text":"leningen Q1","date":"2026-05-06T08:12:46.363Z","done":true},{"id":1778055118315,"type":"question","text":"Overzicht op welke facturen betaling op 05/01 op betrekking heeft? 21 675,70EUR betaald. Wellicht incl. interesten? If so, matching obv facturen niet mogelijk","date":"2026-05-06T08:11:58.315Z","done":false}],"1778071685328":[{"id":1778072248963,"type":"memo","text":"Done: opkuising ljisten, bv amazon leveranciers; btw; lonen; inv fiche gecreeerd voor r234; af'en ; bet verschil geraamde belastingen,...","date":"2026-05-06T12:57:28.963Z","done":false},{"id":1778071797398,"type":"todo","text":"Pluxee factuur ( zie onbekende leverancier)","date":"2026-05-06T12:49:57.398Z","done":false},{"id":1778071785139,"type":"todo","text":"uitgavenstaten kredietkaarten","date":"2026-05-06T12:49:45.139Z","done":false},{"id":1778071775606,"type":"todo","text":"* Keytrade BU","date":"2026-05-06T12:49:35.606Z","done":false},{"id":1778071749350,"type":"memo","text":"Na verwerking van Keytrade Bankuittreksels (betaling IPT uitgaven) & MC-uitgavenstaat zal lijst van leveranciers sig. verkorten & verkleinen","date":"2026-05-06T12:49:09.350Z","done":false}],"1778073723229":[{"id":1778074856635,"type":"question","text":"499100: terugbetaling v FOD Financiën. Alleen vind ik geen overeenstemmend bedrag op de actiefzijde? Waarop heeft deze juist betrekking? Correctie op de venb van vorig BJ (en)?","date":"2026-05-06T13:40:56.635Z","done":false},{"id":1778074291543,"type":"question","text":"Moeite nemen om de ingehouden RV op ontvangen bankintresten (spaarr) te verwerken? Vermindering van verschuldigde bel = insignificant","date":"2026-05-06T13:31:31.543Z","done":false},{"id":1778074048160,"type":"question","text":"Uitgavenstaten ontbreken!","date":"2026-05-06T13:27:28.160Z","done":false},{"id":1778073925025,"type":"memo","text":"Terugbetaling laadkosten EQE van Q2 2025 dubbel betaald aan zichzelf. \nOp 02/07  & 05/01/2026","date":"2026-05-06T13:25:25.025Z","done":false},{"id":1778073741350,"type":"memo","text":"Stopzetting loon vanaf 02/2026","date":"2026-05-06T13:22:21.350Z","done":false}],"1778149364997":[{"id":1778150107025,"type":"memo","text":"Venn in fin moeilijheden - bewust weinig moeite ingestoken & het zo basic mogelijk gehouden.","date":"2026-05-07T10:35:07.025Z","done":false},{"id":1778149411470,"type":"todo","text":"Zie SV factuur Gabriels --> ontbrekende markeren in PDF","date":"2026-05-07T10:23:31.470Z","done":true},{"id":1778149385352,"type":"question","text":"499100: nieuwe lening. Aflossingstabel aanwezig?","date":"2026-05-07T10:23:05.352Z","done":false}]};
+
+// Seed localStorage only if empty (first load on new device/browser)
+if (!localStorage.getItem('ch_clients')) localStorage.setItem('ch_clients', JSON.stringify(SEED_CLIENTS));
+if (!localStorage.getItem('ch_entries')) localStorage.setItem('ch_entries', JSON.stringify(SEED_ENTRIES));
+
+let clients  = load('ch_clients', SEED_CLIENTS);
+let entries  = load('ch_entries', SEED_ENTRIES);   // { clientId: [entry, …] }
+let selected = null;
+let catFilter = 'All';
+let entryFilter = 'all';
+let newType = 'update';
+
+function persist() {
+  save('ch_clients', clients);
+  save('ch_entries', entries);
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+function fmtDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+}
+function clientEntries(id) { return entries[id] || []; }
+function isOverdue(e) { return e.type==='todo' && !e.done && new Date(e.date) < new Date(Date.now()-7*86400000); }
+function hasOverdue(id) { return clientEntries(id).some(isOverdue); }
+function entryCount(id) { return clientEntries(id).length; }
+
+// ── SIDEBAR ───────────────────────────────────────────────────────────────────
+function renderCatFilters() {
+  const el = document.getElementById('cat-filters');
+  el.innerHTML = CATS.map(c => `<button class="cat-btn${catFilter===c?' active':''}" onclick="setCat('${c}')">${c}</button>`).join('');
+}
+function setCat(c) { catFilter = c; renderClients(); renderCatFilters(); }
+
+function renderClients() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const list = clients.filter(c =>
+    c.name.toLowerCase().includes(q) &&
+    (catFilter==='All' || c.category===catFilter)
+  );
+  document.getElementById('client-count').textContent = clients.length + ' clients';
+  const el = document.getElementById('client-list');
+  if (!list.length) { el.innerHTML = '<div style="color:#555;font-size:12px;padding:16px 0;text-align:center;">No clients found</div>'; return; }
+  el.innerHTML = list.map(c => {
+    const over = hasOverdue(c.id);
+    const sel  = selected && selected.id===c.id;
+    const bcolor = over ? '#e85c4a' : '#2d6a4f';
+    return `<button class="client-card${sel?' selected':''}" style="border-left-color:${bcolor}" onclick="selectClient(${c.id})">
+      <div>
+        <div class="client-name">${esc(c.name)}</div>
+        <div class="client-cat">${esc(c.category)}</div>
+      </div>
+      <div class="client-meta">
+        ${over?'<span class="overdue-dot" title="Overdue items"></span>':''}
+        <span class="entry-badge">${entryCount(c.id)}</span>
+      </div>
+    </button>`;
+  }).join('');
+}
+
+function showAddClient() {
+  document.getElementById('add-client-btn').style.display='none';
+  document.getElementById('add-client-form').style.display='block';
+  document.getElementById('new-client-name').focus();
+}
+function hideAddClient() {
+  document.getElementById('add-client-btn').style.display='';
+  document.getElementById('add-client-form').style.display='none';
+  document.getElementById('new-client-name').value='';
+}
+function saveNewClient() {
+  const name = document.getElementById('new-client-name').value.trim();
+  if (!name) return;
+  const cat  = document.getElementById('new-client-cat').value;
+  clients.push({ id: Date.now(), name, category: cat });
+  persist();
+  hideAddClient();
+  renderClients();
+}
+
+// ── DETAIL PANEL ──────────────────────────────────────────────────────────────
+function selectClient(id) {
+  selected = clients.find(c => c.id===id);
+  entryFilter = 'all';
+  document.getElementById('empty-state').style.display='none';
+  document.getElementById('detail').style.display='flex';
+  document.getElementById('client-title').textContent = selected.name;
+  document.getElementById('client-subtitle').textContent = selected.category;
+  document.getElementById('new-text').placeholder = `Add a note for ${selected.name}…`;
+  renderTypeTabs();
+  renderTypeSelector();
+  renderEntries();
+  renderClients();
+}
+function deselectClient() {
+  selected = null;
+  document.getElementById('empty-state').style.display='flex';
+  document.getElementById('detail').style.display='none';
+  renderClients();
+}
+
+function renderTypeTabs() {
+  const es = clientEntries(selected.id);
+  const counts = { all: es.length };
+  TYPES.forEach(t => counts[t] = es.filter(e=>e.type===t).length);
+  const tabs = ['all',...TYPES];
+  document.getElementById('type-tabs').innerHTML = tabs.map(t =>
+    `<button class="type-tab${entryFilter===t?' active':''}" onclick="setEntryFilter('${t}')">
+      ${t.toUpperCase()} <span class="tab-count">${counts[t]||0}</span>
+    </button>`
+  ).join('');
+}
+function setEntryFilter(t) { entryFilter=t; renderTypeTabs(); renderEntries(); }
+
+let editingId = null;
+
+function renderEntries() {
+  if (!selected) return;
+  const showDone = document.getElementById('show-done').checked;
+  const es = clientEntries(selected.id).filter(e => {
+    const matchType = entryFilter==='all' || e.type===entryFilter;
+    const matchDone = showDone || !e.done;
+    return matchType && matchDone;
+  });
+  const el = document.getElementById('entries-list');
+  if (!es.length) { el.innerHTML='<div class="no-entries">No entries yet. Add your first note below.</div>'; return; }
+  el.innerHTML = es.map(e => {
+    const tag = TAG[e.type];
+    const isDone = e.done;
+    const isEditing = editingId === e.id;
+
+    let leftEl;
+    if (e.type==='todo') {
+      leftEl = `<button class="todo-check${isDone?' checked':''}" onclick="toggleDone(${e.id})" title="Toggle done"></button>`;
+    } else {
+      leftEl = `<span class="entry-icon" style="color:${tag.text}">${TYPE_ICONS[e.type]}</span>`;
+    }
+
+    if (isEditing) {
+      const typeBtns = TYPES.map(t => {
+        const tg = TAG[t];
+        const act = e.type===t;
+        return `<button class="edit-type-btn" onclick="setEditType(${e.id},'${t}')" style="${act?`background:${tg.bg};color:${tg.text};border-color:${tg.border}`:''}">
+          ${TYPE_ICONS[t]} ${t}
+        </button>`;
+      }).join('');
+      return `<div class="entry-item editing" style="border-color:#2d6a4f">
+        <div class="entry-inner">
+          ${leftEl}
+          <div class="entry-body" style="width:100%">
+            <div class="entry-meta" style="margin-bottom:6px">
+              <span class="type-badge" style="background:${tag.bg};color:${tag.text};border-color:${tag.border}">${e.type}</span>
+              <span class="entry-date">${fmtDate(e.date)}</span>
+            </div>
+            <textarea class="edit-textarea" id="edit-ta-${e.id}" rows="3" onkeydown="if((event.metaKey||event.ctrlKey)&&event.key==='Enter')saveEdit(${e.id})">${esc(e.text)}</textarea>
+            <div class="edit-actions">
+              <div style="display:flex;gap:5px;flex-wrap:wrap">${typeBtns}</div>
+              <button class="edit-cancel" onclick="cancelEdit()">Cancel</button>
+              <button class="edit-save" onclick="saveEdit(${e.id})">Save</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    return `<div class="entry-item${isDone?' done':''}" style="border-color:${isDone?'#e0ddd8':tag.border}">
+      <div class="entry-inner">
+        ${leftEl}
+        <div class="entry-body">
+          <div class="entry-meta">
+            <span class="type-badge" style="background:${tag.bg};color:${tag.text};border-color:${tag.border}">${e.type}</span>
+            <span class="entry-date">${fmtDate(e.date)}</span>
+          </div>
+          <div class="entry-text">${esc(e.text)}</div>
+        </div>
+        <button class="edit-btn" onclick="startEdit(${e.id})" title="Edit">✎</button>
+        <button class="del-btn" onclick="deleteEntry(${e.id})" title="Delete">×</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  // focus textarea if editing
+  if (editingId) {
+    const ta = document.getElementById('edit-ta-'+editingId);
+    if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+  }
+}
+
+function startEdit(entryId) {
+  editingId = entryId;
+  renderEntries();
+}
+function cancelEdit() {
+  editingId = null;
+  renderEntries();
+}
+function setEditType(entryId, type) {
+  const e = (entries[selected.id]||[]).find(x=>x.id===entryId);
+  if (e) e.type = type;
+  persist();
+  renderEntries(); // re-render to update badge colours; textarea stays focused
+}
+function saveEdit(entryId) {
+  const ta = document.getElementById('edit-ta-'+entryId);
+  if (!ta) return;
+  const text = ta.value.trim();
+  if (!text) return;
+  const e = (entries[selected.id]||[]).find(x=>x.id===entryId);
+  if (e) e.text = text;
+  persist();
+  editingId = null;
+  renderEntries();
+  renderTypeTabs();
+}
+
+function toggleDone(entryId) {
+  const es = entries[selected.id] || [];
+  const e = es.find(x=>x.id===entryId);
+  if (e) e.done = !e.done;
+  persist();
+  renderEntries();
+  renderTypeTabs();
+  renderClients();
+}
+function deleteEntry(entryId) {
+  entries[selected.id] = (entries[selected.id]||[]).filter(e=>e.id!==entryId);
+  persist();
+  renderEntries();
+  renderTypeTabs();
+  renderClients();
+}
+
+// ── ADD ENTRY ─────────────────────────────────────────────────────────────────
+function renderTypeSelector() {
+  document.getElementById('type-select-row').innerHTML = TYPES.map(t => {
+    const tag = TAG[t];
+    const active = newType===t;
+    return `<button class="type-sel-btn" onclick="setNewType('${t}')" style="${active?`background:${tag.bg};color:${tag.text};border-color:${tag.border}`:''}">
+      ${TYPE_ICONS[t]} ${t}
+    </button>`;
+  }).join('');
+}
+function setNewType(t) { newType=t; renderTypeSelector(); }
+function onNewTextInput() {
+  const v = document.getElementById('new-text').value.trim();
+  const btn = document.getElementById('save-btn');
+  btn.classList.toggle('ready', !!v);
+}
+function saveEntry() {
+  if (!selected) return;
+  const text = document.getElementById('new-text').value.trim();
+  if (!text) return;
+  if (!entries[selected.id]) entries[selected.id]=[];
+  entries[selected.id].unshift({ id: Date.now(), type: newType, text, date: new Date().toISOString(), done: false });
+  persist();
+  document.getElementById('new-text').value='';
+  document.getElementById('save-btn').classList.remove('ready');
+  renderEntries();
+  renderTypeTabs();
+  renderClients();
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+renderCatFilters();
+renderClients();
+</script>
+</body>
+</html>
